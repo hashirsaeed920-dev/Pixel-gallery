@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><title>Pixel Gallery</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#121a2b;--panel2:#182238;--line:#27334c;--muted:#9aa8c0;--text:#f3f5ff;--accent:#927cff;--pink:#ed75bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#19223b 0,#090d18 55%);color:var(--text);font:15px system-ui,Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:4;background:#090d18eF;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.nav{max-width:1050px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:22px;font-weight:850;letter-spacing:-.7px}.brand span{color:var(--accent)}.nav small{color:var(--muted)}
+main{width:min(1050px,94%);margin:24px auto 60px}.panel{background:#121a2bf2;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
+h2{font-size:19px;margin:0 0 14px}.muted,.status{color:var(--muted);font-size:13px}.status{min-height:18px}
+input,textarea,button{font:inherit;border-radius:10px;padding:11px 12px;border:1px solid var(--line);width:100%;background:#0b1221;color:var(--text);margin:5px 0}
+textarea{resize:vertical;min-height:68px}button{background:var(--accent);border:0;color:#fff;font-weight:750;cursor:pointer}button.secondary{background:#25324c}button.ghost{background:transparent;border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.hidden{display:none!important}
+.tabs{display:flex;gap:8px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap;width:auto;padding:9px 14px}.photo{border:1px solid var(--line);background:var(--panel);border-radius:15px;overflow:hidden}.photo img{width:100%;height:235px;object-fit:cover;display:block;background:#0b1221}.photo-body{padding:12px}.photo-head{display:flex;align-items:center;gap:8px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--pink));font-weight:800;flex:none}.photo-head strong{font-size:13px}.photo-head small{display:block;color:var(--muted);font-size:11px}.caption{margin:10px 0;overflow-wrap:anywhere}.actions{display:flex;gap:7px}.actions button{padding:8px 10px;font-size:13px}.comment-list{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}.comment{font-size:12px;margin:5px 0;overflow-wrap:anywhere}.comment b{color:#c7bfff}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}.topline button{width:auto}.profile-card{display:flex;align-items:center;gap:14px}.big-avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--pink));font-size:25px;font-weight:850}.user-result{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.user-result button{width:auto;min-width:90px}.empty{color:var(--muted);padding:20px;text-align:center}
+@media(max-width:600px){.nav{padding:11px}.brand{font-size:19px}.panel{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo img{height:155px}.photo-body{padding:9px}.photo-head strong{font-size:11px}.actions button{font-size:11px;padding:7px 6px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div><div class="brand">✦ Pixel <span>Gallery</span></div><small>Share moments. Find inspiration.</small></div><button id="navLogout" class="secondary hidden" style="width:auto">Log out</button></div></header>
+<main>
+<section class="panel" id="authPanel">
+<h2>Welcome to Pixel Gallery</h2><p class="muted">Create an account or sign in to share photos.</p>
+<input id="email" type="email" placeholder="Email address" autocomplete="email">
+<input id="password" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password">
+<input id="username" placeholder="Username (for new account, e.g. pixel_user)" maxlength="24">
+<div class="row"><button id="signupBtn">Create account</button><button id="loginBtn" class="secondary">Log in</button></div>
+<p class="status" id="authStatus"></p>
+</section>
+<section class="panel hidden" id="appPanel">
+<div class="tabs"><button data-tab="feed">Explore</button><button data-tab="upload">Upload</button><button data-tab="profile">My profile</button><button data-tab="people">Find people</button></div>
+<section id="feedView"><div class="topline"><h2>Community photos</h2><button id="refreshBtn" class="secondary">Refresh</button></div><div id="feed" class="grid"><p class="empty">Loading photos…</p></div><p class="status" id="feedStatus"></p></section>
+<section id="uploadView" class="hidden"><h2>Share a photo</h2><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"><textarea id="caption" maxlength="180" placeholder="Add a caption…"></textarea><button id="uploadBtn">Upload photo</button><p class="muted">JPEG, PNG or WebP · Maximum 5 MB. Uploaded photos are public.</p><p class="status" id="uploadStatus"></p></section>
+<section id="profileView" class="hidden"><h2>My profile</h2><div class="profile-card"><div class="big-avatar" id="myAvatar">P</div><div><strong id="myHandle">@username</strong><div class="muted" id="myStats"></div></div></div><input id="displayName" placeholder="Display name" maxlength="40"><textarea id="bio" placeholder="Short bio" maxlength="160"></textarea><button id="saveProfile">Save profile</button><p class="status" id="profileStatus"></p><h2 style="margin-top:22px">My photos</h2><div id="myPhotos" class="grid"></div></section>
+<section id="peopleView" class="hidden"><h2>Find people</h2><input id="peopleSearch" placeholder="Search username…"><button id="searchPeople">Search</button><div id="peopleResults"></div><p class="status" id="peopleStatus"></p></section>
+</section>
+</main>
+<footer class="muted" style="text-align:center;padding:0 20px 30px">Be respectful. Share only photos you have permission to post.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_PUBLIC_KEY";
+const BUCKET="gallery";
+const $=id=>document.getElementById(id);
+const configured=!SUPABASE_URL.startsWith("YOUR_")&&!SUPABASE_ANON_KEY.startsWith("YOUR_");
+const db=configured&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+let currentUser=null, currentProfile=null;
+function msg(id,s){$(id).textContent=s||""}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function initials(s){return (s||"P").trim().slice(0,1).toUpperCase()}
+function tab(name){["feed","upload","profile","people"].forEach(t=>$(t+"View").classList.toggle("hidden",t!==name));if(name==="profile")loadProfile();if(name==="feed")loadFeed()}
+function signedIn(user){currentUser=user;$("authPanel").classList.toggle("hidden",!!user);$("appPanel").classList.toggle("hidden",!user);$("navLogout").classList.toggle("hidden",!user);if(user)tab("feed")}
+async function getProfile(uid){const {data}=await db.from("profiles").select("*").eq("id",uid).maybeSingle();return data}
+async function loadFeed(){
+ if(!db||!currentUser)return;$("feed").innerHTML='<p class="empty">Loading…</p>';
+ const {data:posts,error}=await db.from("posts").select("id,user_id,caption,image_path,created_at").order("created_at",{ascending:false}).limit(80);
+ if(error){$("feed").innerHTML="";return msg("feedStatus",error.message)}
+ if(!posts.length){$("feed").innerHTML='<p class="empty">No photos yet. Upload the first one!</p>';return}
+ const ids=[...new Set(posts.map(p=>p.user_id))];
+ const [{data:profiles},{data:likes},{data:comments},{data:following}]=await Promise.all([
+ db.from("profiles").select("id,username,display_name").in("id",ids),
+ db.from("likes").select("post_id,user_id").in("post_id",posts.map(p=>p.id)),
+ db.from("comments").select("id,post_id,user_id,body,created_at").in("post_id",posts.map(p=>p.id)).order("created_at"),
+ db.from("follows").select("following_id").eq("follower_id",currentUser.id)
+ ]);
+ const pmap=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
+ const followingSet=new Set((following||[]).map(x=>x.following_id));
+ $("feed").innerHTML="";
+ for(const p of posts){
+  const author=pmap[p.user_id]||{username:"member",display_name:"Member"};
+  const {data:u}=db.storage.from(BUCKET).getPublicUrl(p.image_path);
+  const postLikes=(likes||[]).filter(x=>x.post_id===p.id), liked=postLikes.some(x=>x.user_id===currentUser.id);
+  const postComments=(comments||[]).filter(x=>x.post_id===p.id);
+  const card=document.createElement("article");card.className="photo";
+  card.innerHTML=`<img loading="lazy" src="${safe(u.publicUrl)}" alt="Community photo"><div class="photo-body"><div class="photo-head"><div class="avatar">${safe(initials(author.display_name||author.username))}</div><div style="min-width:0;flex:1"><strong>${safe(author.display_name||author.username)}</strong><small>@${safe(author.username)}</small></div>${p.user_id!==currentUser.id?`<button class="ghost followBtn" data-id="${safe(p.user_id)}" style="width:auto;padding:6px 8px">${followingSet.has(p.user_id)?"Following":"Follow"}</button>`:""}</div><p class="caption">${safe(p.caption||"")}</p><div class="actions"><button class="likeBtn ${liked?"":"secondary"}" data-id="${safe(p.id)}">${liked?"♥":"♡"} ${postLikes.length}</button><button class="secondary commentToggle" data-id="${safe(p.id)}">Comments ${postComments.length}</button></div><div class="comment-list">${postComments.slice(-3).map(c=>`<p class="comment"><b>${safe((pmap[c.user_id]||{}).username||"user")}:</b> ${safe(c.body)}</p>`).join("")}<div class="row"><input class="commentInput" data-id="${safe(p.id)}" placeholder="Write a comment…" maxlength="300"><button class="sendComment" data-id="${safe(p.id)}" style="flex:0 0 64px">Send</button></div></div></div>`;
+  $("feed").append(card);
+ }
+ $("feed").querySelectorAll(".likeBtn").forEach(b=>b.onclick=()=>toggleLike(b.dataset.id));
+ $("feed").querySelectorAll(".sendComment").forEach(b=>b.onclick=()=>addComment(b.dataset.id,b.closest(".photo").querySelector(".commentInput").value));
+ $("feed").querySelectorAll(".followBtn").forEach(b=>b.onclick=()=>toggleFollow(b.dataset.id));
+ msg("feedStatus","");
+}
+async function toggleLike(postId){
+ const {data:existing}=await db.from("likes").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+ if(existing)await db.from("likes").delete().eq("post_id",postId).eq("user_id",currentUser.id);
+ else await db.from("likes").insert({post_id:postId,user_id:currentUser.id});
+ loadFeed();
+}
+async function addComment(postId,body){body=body.trim();if(!body)return;const {error}=await db.from("comments").insert({post_id:postId,user_id:currentUser.id,body});if(error)alert(error.message);else loadFeed()}
+async function toggleFollow(uid){
+ const {data:existing}=await db.from("follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",uid).maybeSingle();
+ if(existing)await db.from("follows").delete().eq("follower_id",currentUser.id).eq("following_id",uid);
+ else await db.from("follows").insert({follower_id:currentUser.id,following_id:uid});
+ loadFeed();
+}
+async function loadProfile(){
+ currentProfile=await getProfile(currentUser.id);if(!currentProfile)return;
+ $("myAvatar").textContent=initials(currentProfile.display_name||currentProfile.username);
+ $("myHandle").textContent="@"+currentProfile.username;$("displayName").value=currentProfile.display_name||"";$("bio").value=currentProfile.bio||"";
+ const [{count:followers},{count:following},{data:posts}]=await Promise.all([
+ db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id),
+ db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id),
+ db.from("posts").select("id,user_id,caption,image_path,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false})
+ ]);
+ $("myStats").textContent=`${posts?.length||0} posts · ${followers||0} followers · ${following||0} following`;
+ $("myPhotos").innerHTML="";
+ for(const p of posts||[]){const {data:u}=db.storage.from(BUCKET).getPublicUrl(p.image_path);const el=document.createElement("div");el.className="photo";el.innerHTML=`<img src="${safe(u.publicUrl)}" alt="Your photo"><div class="photo-body">${safe(p.caption||"")}</div>`;$("myPhotos").append(el)}
+}
+async function findPeople(){
+ const term=$("peopleSearch").value.trim().replace(/^@/,"");if(!term)return msg("peopleStatus","Enter a username to search.");
+ const {data,error}=await db.from("profiles").select("id,username,display_name,bio").ilike("username",`%${term}%`).neq("id",currentUser.id).limit(20);
+ if(error)return msg("peopleStatus",error.message);$("peopleResults").innerHTML="";
+ if(!data.length)return msg("peopleStatus","No users found.");
+ const {data:rels}=await db.from("follows").select("following_id").eq("follower_id",currentUser.id);const set=new Set((rels||[]).map(r=>r.following_id));
+ for(const p of data){const el=document.createElement("div");el.className="user-result";el.innerHTML=`<div class="avatar">${safe(initials(p.display_name||p.username))}</div><div style="flex:1"><b>${safe(p.display_name||p.username)}</b><div class="muted">@${safe(p.username)} · ${safe(p.bio||"")}</div></div><button class="followPerson ${set.has(p.id)?"secondary":""}" data-id="${safe(p.id)}">${set.has(p.id)?"Following":"Follow"}</button>`;$("peopleResults").append(el)}
+ $("peopleResults").querySelectorAll("button").forEach(b=>b.onclick=async()=>{await toggleFollow(b.dataset.id);findPeople()});msg("peopleStatus","");
+}
+if(!db){msg("authStatus","Setup required: add your Supabase Project URL and anon/public key in this file.");}
+else{
+ $("signupBtn").onclick=async()=>{
+  const email=$("email").value.trim(),password=$("password").value,username=$("username").value.trim().toLowerCase();
+  if(!email||password.length<6||!/^[a-z0-9_]{3,24}$/.test(username))return msg("authStatus","Enter email, password (6+ characters), and username (3–24 letters, numbers or _).");
+  msg("authStatus","Creating account…");const {error}=await db.auth.signUp({email,password,options:{data:{username}}});msg("authStatus",error?error.message:"Account created. Confirm your email if requested, then log in.");
+ };
+ $("loginBtn").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});msg("authStatus",error?error.message:"Logged in.")};
+ $("navLogout").onclick=()=>db.auth.signOut();
+ $("refreshBtn").onclick=loadFeed;
+ $("saveProfile").onclick=async()=>{const {error}=await db.from("profiles").update({display_name:$("displayName").value.trim(),bio:$("bio").value.trim()}).eq("id",currentUser.id);msg("profileStatus",error?error.message:"Profile saved.");loadProfile()};
+ $("searchPeople").onclick=findPeople;
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+ $("uploadBtn").onclick=async()=>{
+  const file=$("photoFile").files[0];if(!file)return msg("uploadStatus","Choose a photo first.");
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)return msg("uploadStatus","Choose a JPEG, PNG or WebP image up to 5 MB.");
+  $("uploadBtn").disabled=true;msg("uploadStatus","Uploading…");
+  const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1],path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+  const {error:upErr}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type});
+  if(upErr){msg("uploadStatus",upErr.message);$("uploadBtn").disabled=false;return}
+  const {error}=await db.from("posts").insert({user_id:currentUser.id,caption:$("caption").value.trim(),image_path:path});
+  msg("uploadStatus",error?error.message:"Photo uploaded!");$("uploadBtn").disabled=false;if(!error){$("photoFile").value="";$("caption").value="";tab("feed")}
+ };
+ db.auth.onAuthStateChange((_e,session)=>{signedIn(session?.user||null);if(session?.user)setTimeout(loadProfile,0)});
+ db.auth.getSession().then(({data})=>signedIn(data.session?.user||null));
+}
+</script>
+</body></html>
